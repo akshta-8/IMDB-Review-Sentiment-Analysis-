@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Optional
 
 import requests
@@ -25,6 +26,40 @@ class PredictionResult:
     confidence: Optional[float]
     latency_ms: float
     raw_response: dict
+
+
+@dataclass
+class PredictionHistoryItem:
+    """A prediction record returned by the FastAPI /history endpoint."""
+
+    id: int
+    review: str
+    sentiment: str
+    confidence: Optional[float]
+    created_at: datetime
+
+
+def _get_json(endpoint: str, api_url: str, timeout: float) -> object:
+    """Send a GET request and return its JSON response."""
+    base_url = api_url.rstrip("/")
+    try:
+        response = requests.get(f"{base_url}{endpoint}", timeout=timeout)
+    except requests.exceptions.ConnectionError as exc:
+        raise BackendError(f"Unable to reach the FastAPI backend at `{base_url}`.") from exc
+    except requests.exceptions.Timeout as exc:
+        raise BackendError("The FastAPI backend took too long to respond.") from exc
+    except requests.exceptions.RequestException as exc:
+        raise BackendError(f"Request to FastAPI failed: {exc}") from exc
+
+    if response.status_code != 200:
+        raise BackendError(
+            f"FastAPI returned HTTP {response.status_code}: {response.text[:250]}"
+        )
+
+    try:
+        return response.json()
+    except ValueError as exc:
+        raise BackendError("FastAPI returned an invalid JSON response.") from exc
 
 
 def check_backend_health(api_url: str = DEFAULT_API_URL, timeout: float = 2.5) -> tuple[bool, str]:
@@ -83,6 +118,9 @@ def analyze_review(review: str, api_url: str = DEFAULT_API_URL, timeout: float =
     except ValueError as exc:
         raise BackendError("FastAPI returned an invalid JSON response.") from exc
 
+    if not isinstance(payload, dict):
+        raise BackendError("FastAPI returned an unexpected prediction response.")
+
     if "error" in payload:
         raise BackendError(str(payload["error"]))
 
@@ -105,4 +143,57 @@ def analyze_review(review: str, api_url: str = DEFAULT_API_URL, timeout: float =
         latency_ms=latency_ms,
         raw_response=payload,
     )
+
+
+def fetch_prediction_history(
+    api_url: str = DEFAULT_API_URL,
+    timeout: float = 10.0,
+) -> list[PredictionHistoryItem]:
+    """Fetch and validate saved prediction records from FastAPI."""
+    payload = _get_json("/history", api_url, timeout)
+    if not isinstance(payload, list):
+        raise BackendError("FastAPI returned an unexpected history response.")
+
+    history: list[PredictionHistoryItem] = []
+    for index, item in enumerate(payload):
+        if not isinstance(item, dict):
+            raise BackendError(f"History record {index + 1} is invalid.")
+
+        try:
+            record_id = int(item["id"])
+            review = item["review"]
+            sentiment = str(item["sentiment"]).strip().lower()
+            confidence_raw = item.get("confidence")
+            confidence = float(confidence_raw) if confidence_raw is not None else None
+            created_at = datetime.fromisoformat(str(item["created_at"]))
+        except (KeyError, TypeError, ValueError) as exc:
+            raise BackendError(f"History record {index + 1} has invalid fields.") from exc
+
+        if not isinstance(review, str) or sentiment not in {"positive", "negative"}:
+            raise BackendError(f"History record {index + 1} has invalid fields.")
+
+        history.append(
+            PredictionHistoryItem(
+                id=record_id,
+                review=review,
+                sentiment=sentiment,
+                confidence=confidence,
+                created_at=created_at,
+            )
+        )
+
+    return history
+
+
+def fetch_prediction_stats(api_url: str = DEFAULT_API_URL, timeout: float = 10.0) -> int:
+    """Fetch the total number of saved predictions from FastAPI."""
+    payload = _get_json("/stats", api_url, timeout)
+    if not isinstance(payload, dict):
+        raise BackendError("FastAPI returned an unexpected statistics response.")
+
+    total = payload.get("total_predictions")
+    if isinstance(total, bool) or not isinstance(total, int) or total < 0:
+        raise BackendError("FastAPI returned an invalid prediction total.")
+
+    return total
 

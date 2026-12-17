@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import datetime
 import html
 
 import streamlit as st
@@ -12,6 +11,8 @@ from frontend.api_client import (
     BackendError,
     analyze_review,
     check_backend_health,
+    fetch_prediction_history,
+    fetch_prediction_stats,
 )
 from frontend.components import (
     SAMPLE_REVIEWS,
@@ -39,7 +40,6 @@ def init_session_state() -> None:
     defaults = {
         "review_input": "",
         "last_result": None,
-        "history": [],
         "api_url": DEFAULT_API_URL,
     }
     for key, value in defaults.items():
@@ -56,11 +56,6 @@ def clear_review_callback() -> None:
 def insert_sample_callback(sample_text: str) -> None:
     """Populate the review input box with a selected sample review."""
     st.session_state.review_input = sample_text
-
-
-def clear_history_callback() -> None:
-    """Reset the session's recent analyses list."""
-    st.session_state.history = []
 
 
 def render_analyzer_section(api_url: str) -> None:
@@ -115,15 +110,6 @@ def render_analyzer_section(api_url: str) -> None:
                 with st.spinner("🎬 Contacting FastAPI AI engine and analyzing sentiment..."):
                     result = analyze_review(current_text, api_url=api_url)
                 st.session_state.last_result = result
-                st.session_state.history.insert(
-                    0,
-                    {
-                        "review": result.review,
-                        "sentiment": result.sentiment,
-                        "confidence": result.confidence,
-                        "timestamp": datetime.now().strftime("%H:%M:%S"),
-                    },
-                )
             except BackendError as exc:
                 st.error(f"🚨 {exc}")
 
@@ -193,8 +179,8 @@ def render_examples_section() -> None:
             )
 
 
-def render_recent_analyses_section() -> None:
-    """Render the session history section."""
+def render_recent_analyses_section(api_url: str) -> None:
+    """Render saved prediction history and database statistics."""
     header_col, action_col = st.columns([4, 1])
     with header_col:
         render_html(
@@ -203,33 +189,48 @@ def render_recent_analyses_section() -> None:
               <div>
                 <h2 class="section-title">🕘 Recent Analyses</h2>
                 <p class="section-caption">
-                  Session history of movie reviews analyzed during this session.
+                  Saved reviews and predictions from the database.
                 </p>
               </div>
             </div>
             """
         )
     with action_col:
-        if st.session_state.history:
-            st.markdown("<div style='height: 2.1rem;'></div>", unsafe_allow_html=True)
-            st.button(
-                "🗑️ Clear History",
-                on_click=clear_history_callback,
-                use_container_width=True,
-            )
+        st.markdown("<div style='height: 2.1rem;'></div>", unsafe_allow_html=True)
+        st.button(
+            "🔄 Refresh",
+            help="Reload saved prediction history and total count.",
+            use_container_width=True,
+        )
 
-    if not st.session_state.history:
+    history = None
+    total_predictions = None
+    with st.spinner("Loading saved predictions..."):
+        try:
+            history = fetch_prediction_history(api_url)
+        except BackendError as exc:
+            st.error(f"🚨 Could not load prediction history: {exc}")
+
+        try:
+            total_predictions = fetch_prediction_stats(api_url)
+        except BackendError as exc:
+            st.error(f"🚨 Could not load prediction statistics: {exc}")
+
+    if history is None:
+        return
+
+    render_history_section(history, total_predictions)
+
+    if not history:
         render_html(
             """
             <div class="cinema-card" style="text-align:center; padding: 1.6rem;">
               <p class="card-body" style="color: #94a3b8;">
-                🎞️ No reviews analyzed yet in this session. Submit a review above or insert a sample review to begin!
+                🎞️ No reviews have been saved yet. Submit a review above or insert a sample review to begin!
               </p>
             </div>
             """
         )
-    else:
-        render_history_section(st.session_state.history)
 
 
 def main() -> None:
@@ -262,7 +263,7 @@ def main() -> None:
     render_sentiment_cards()
     render_analyzer_section(st.session_state.api_url)
     render_examples_section()
-    render_recent_analyses_section()
+    render_recent_analyses_section(st.session_state.api_url)
 
     render_html(
         """

@@ -1,2 +1,21 @@
 akshta/
 __pycache__/
+movie_reviews.db
+movie_reviews.db-shm
+movie_reviews.db-wal
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Python cache
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Streamlit secrets
+.streamlit/secrets.toml

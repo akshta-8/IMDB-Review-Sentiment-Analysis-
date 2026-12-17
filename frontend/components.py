@@ -5,7 +5,7 @@ from __future__ import annotations
 import html
 import streamlit as st
 
-from frontend.api_client import PredictionResult
+from frontend.api_client import PredictionHistoryItem, PredictionResult
 
 
 SAMPLE_REVIEWS: list[dict[str, str]] = [
@@ -259,18 +259,22 @@ def render_prediction_result(result: PredictionResult) -> None:
     )
 
 
-def render_history_section(history: list[dict]) -> None:
-    """Render session review history with summary metrics and sentiment cards."""
+def render_history_section(
+    history: list[PredictionHistoryItem],
+    total_predictions: int | None,
+) -> None:
+    """Render database-backed review history with summary metrics and sentiment cards."""
     total = len(history)
-    pos_count = sum(1 for item in history if item.get("sentiment") == "positive")
+    pos_count = sum(1 for item in history if item.sentiment == "positive")
     neg_count = total - pos_count
+    total_display = str(total_predictions) if total_predictions is not None else "N/A"
 
     render_html(
         f"""
         <div class="stats-strip">
           <div class="stat-tile">
             <div class="stat-label">Reviews Analyzed</div>
-            <div class="stat-value">{total}</div>
+            <div class="stat-value">{total_display}</div>
           </div>
           <div class="stat-tile">
             <div class="stat-label">Positive 😊</div>
@@ -284,22 +288,22 @@ def render_history_section(history: list[dict]) -> None:
         """
     )
 
-    for idx, item in enumerate(history, start=1):
-        sentiment = item.get("sentiment", "negative")
+    for item in history:
+        sentiment = item.sentiment
         is_pos = sentiment == "positive"
         card_cls = "history-card-pos" if is_pos else "history-card-neg"
         badge_cls = "history-badge-pos" if is_pos else "history-badge-neg"
         badge_text = "😊 POSITIVE" if is_pos else "😞 NEGATIVE"
-        conf = item.get("confidence")
+        conf = item.confidence
         conf_text = f"{conf:.2f}% confidence" if isinstance(conf, (int, float)) else "Confidence N/A"
-        timestamp = html.escape(str(item.get("timestamp", "")))
-        review_safe = html.escape(str(item.get("review", "")))
+        timestamp = html.escape(item.created_at.strftime("%b %d, %Y · %I:%M %p"))
+        review_safe = html.escape(item.review)
 
         render_html(
             f"""
             <div class="history-card {card_cls}">
               <div class="history-top">
-                <span class="{badge_cls}">#{total - idx + 1} · {badge_text}</span>
+                <span class="{badge_cls}">#{item.id} · {badge_text}</span>
                 <span class="history-meta">{conf_text} · {timestamp}</span>
               </div>
               <p class="history-review">{review_safe}</p>
