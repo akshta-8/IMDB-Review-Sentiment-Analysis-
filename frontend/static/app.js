@@ -2,23 +2,32 @@
   'use strict';
 
   const config = window.REELREVIEW_CONFIG || {};
-  const configuredApiUrl = (config.apiUrl || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+ const configuredApiUrl = config.apiUrl || '';
 
-  function resolveBrowserApiUrl(rawUrl) {
-    try {
-      const parsed = new URL(rawUrl);
-      if (parsed.hostname === 'backend') {
-        parsed.hostname = window.location.hostname || 'localhost';
-        return parsed.toString().replace(/\/+$/, '');
-      }
-      return rawUrl;
-    } catch (_err) {
-      return 'http://127.0.0.1:8000';
-    }
+function resolveBrowserApiUrl(rawUrl) {
+  if (!rawUrl || rawUrl === '/') {
+    return window.location.origin;
   }
 
-  const API_BASE_URL = resolveBrowserApiUrl(configuredApiUrl);
-  const PREDICT_ENDPOINT = API_BASE_URL + '/predict';
+  try {
+    const parsed = new URL(rawUrl, window.location.origin);
+
+    if (
+      parsed.hostname === 'backend' ||
+      parsed.hostname === 'localhost' ||
+      parsed.hostname === '127.0.0.1'
+    ) {
+      return window.location.origin;
+    }
+
+    return parsed.origin;
+  } catch (_err) {
+    return window.location.origin;
+  }
+}
+
+const API_BASE_URL = resolveBrowserApiUrl(configuredApiUrl);
+const PREDICT_ENDPOINT = API_BASE_URL + '/predict';
 
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
