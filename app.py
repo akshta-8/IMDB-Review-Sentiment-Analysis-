@@ -160,7 +160,7 @@ def render_examples_section() -> None:
             )
 
     with col_neg:
-        render_html('<h4 style="color:#f87171; margin-bottom:0.75rem;">😞 Negative Samples</h4>')
+        render_html('<h4 style="color:#f87171; margin-bottom:0.75rem;"> Negative Samples</h4>')
         for idx, sample in enumerate(neg_samples):
             render_html(
                 f"""
@@ -171,7 +171,7 @@ def render_examples_section() -> None:
                 """
             )
             st.button(
-                f"📥 Insert Negative Sample {idx + 1}",
+                f" Insert Negative Sample {idx + 1}",
                 key=f"sample_neg_{idx}",
                 on_click=insert_sample_callback,
                 args=(sample["text"],),
@@ -241,22 +241,22 @@ def main() -> None:
     is_online, status_message = check_backend_health(st.session_state.api_url)
     render_top_bar(is_online, status_message, st.session_state.api_url)
 
-    if not is_online:
-        st.warning(
-            f"FastAPI backend is currently unreachable at `{st.session_state.api_url}`. "
-            "Start the backend from the project folder with: `uvicorn api.main:app --reload`"
-        )
+    # if not is_online:
+    #     st.warning(
+    #         f"FastAPI backend is currently unreachable at `{st.session_state.api_url}`. "
+    #         "Start the backend from the project folder with: `uvicorn api.main:app --reload`"
+    #     )
 
-    with st.expander("⚙️ Backend API Configuration", expanded=False):
-        configured_url = st.text_input(
-            "FastAPI Base URL",
-            value=st.session_state.api_url,
-            help="Base URL of your running FastAPI sentiment service (default: http://127.0.0.1:8000).",
-        ).strip()
-        if configured_url and configured_url.rstrip("/") != st.session_state.api_url:
-            st.session_state.api_url = configured_url.rstrip("/")
-            st.rerun()
-        st.caption(f"Endpoint: `POST {st.session_state.api_url}/predict` · Health: `GET {st.session_state.api_url}/`")
+    # with st.expander("⚙️ Backend API Configuration", expanded=False):
+    #     configured_url = st.text_input(
+    #         "FastAPI Base URL",
+    #         value=st.session_state.api_url,
+    #         help="Base URL of your running FastAPI sentiment service (default: http://127.0.0.1:8000).",
+    #     ).strip()
+    #     if configured_url and configured_url.rstrip("/") != st.session_state.api_url:
+    #         st.session_state.api_url = configured_url.rstrip("/")
+    #         st.rerun()
+    #     st.caption(f"Endpoint: `POST {st.session_state.api_url}/predict` · Health: `GET {st.session_state.api_url}/`")
 
     render_hero_section()
     render_how_it_works()
