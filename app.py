@@ -1,279 +1,68 @@
-"""MovieMind – AI Movie Review Analyzer Streamlit Frontend."""
+"""ReelReview – Movie Review Sentiment Analyzer Streamlit Entrypoint."""
 
 from __future__ import annotations
 
-import html
-
 import streamlit as st
 
-from frontend.api_client import (
-    DEFAULT_API_URL,
-    BackendError,
-    analyze_review,
-    check_backend_health,
-    fetch_prediction_history,
-    fetch_prediction_stats,
-)
-from frontend.components import (
-    SAMPLE_REVIEWS,
-    render_hero_section,
-    render_history_section,
-    render_how_it_works,
-    render_html,
-    render_prediction_result,
-    render_sentiment_cards,
-    render_top_bar,
-)
-from frontend.styles import CINEMA_CSS
-
+from frontend.api_client import DEFAULT_API_URL
+from frontend.reelreview import build_reelreview_html
 
 st.set_page_config(
-    page_title="MovieMind – AI Movie Review Analyzer",
+    page_title="ReelReview — Movie Review Sentiment Analyzer",
     page_icon="🎬",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
 
+STREAMLIT_SHELL_RESET_CSS = """
+<style>
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMain"] {
+  background-color: #16130F !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
 
-def init_session_state() -> None:
-    """Initialize required Streamlit session state keys."""
-    defaults = {
-        "review_input": "",
-        "last_result": None,
-        "api_url": DEFAULT_API_URL,
-    }
-    for key, value in defaults.items():
-        if key not in st.session_state:
-            st.session_state[key] = value
+[data-testid="stHeader"],
+[data-testid="stToolbar"],
+[data-testid="stDecoration"],
+[data-testid="stStatusWidget"],
+#MainMenu,
+footer {
+  display: none !important;
+}
 
+[data-testid="stMainBlockContainer"],
+.block-container {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: 100% !important;
+}
 
-def clear_review_callback() -> None:
-    """Clear the review input box and latest displayed prediction."""
-    st.session_state.review_input = ""
-    st.session_state.last_result = None
-
-
-def insert_sample_callback(sample_text: str) -> None:
-    """Populate the review input box with a selected sample review."""
-    st.session_state.review_input = sample_text
-
-
-def render_analyzer_section(api_url: str) -> None:
-    """Render the interactive review input form and live prediction output."""
-    render_html('<div id="review-analyzer"></div>')
-    render_html(
-        """
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">🎥 Analyze a Movie Review</h2>
-            <p class="section-caption">
-              Enter any movie review below to run real-time sentiment prediction through the FastAPI backend.
-            </p>
-          </div>
-        </div>
-        """
-    )
-
-    with st.container():
-        st.text_area(
-            label="Movie Review",
-            placeholder="Write your movie experience here...",
-            height=175,
-            key="review_input",
-            label_visibility="collapsed",
-        )
-
-        current_text = st.session_state.review_input.strip()
-        char_count = len(current_text)
-        word_count = len(current_text.split()) if current_text else 0
-        st.caption(f"✍️ {word_count} words · {char_count} characters")
-
-        btn_col1, btn_col2, btn_spacer = st.columns([1.4, 1.0, 2.6])
-        with btn_col1:
-            analyze_clicked = st.button(
-                "🔍 Analyze Sentiment",
-                type="primary",
-                use_container_width=True,
-            )
-        with btn_col2:
-            st.button(
-                "🧹 Clear Review",
-                on_click=clear_review_callback,
-                use_container_width=True,
-            )
-
-    if analyze_clicked:
-        if not current_text:
-            st.warning("⚠️ Please enter a movie review before clicking Analyze Sentiment.")
-        else:
-            try:
-                with st.spinner("🎬 Contacting FastAPI AI engine and analyzing sentiment..."):
-                    result = analyze_review(current_text, api_url=api_url)
-                st.session_state.last_result = result
-            except BackendError as exc:
-                st.error(f"🚨 {exc}")
-
-    if st.session_state.last_result is not None:
-        result = st.session_state.last_result
-        render_prediction_result(result)
-        with st.expander("📡 View Raw FastAPI Response"):
-            st.json(result.raw_response)
-
-
-def render_examples_section() -> None:
-    """Render positive and negative example review cards with insert buttons."""
-    render_html(
-        """
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">🍿 Example Movie Reviews</h2>
-            <p class="section-caption">
-              Try a curated positive or negative review—click any button below to load it into the analyzer.
-            </p>
-          </div>
-        </div>
-        """
-    )
-
-    pos_samples = [s for s in SAMPLE_REVIEWS if s["label"] == "positive"]
-    neg_samples = [s for s in SAMPLE_REVIEWS if s["label"] == "negative"]
-
-    col_pos, col_neg = st.columns(2, gap="large")
-
-    with col_pos:
-        render_html('<h4 style="color:#4ade80; margin-bottom:0.75rem;">😊 Positive Samples</h4>')
-        for idx, sample in enumerate(pos_samples):
-            render_html(
-                f"""
-                <div class="sample-card">
-                  <span class="sample-tag-pos">Positive · {html.escape(sample["title"])}</span>
-                  <p class="sample-text">"{html.escape(sample["text"])}"</p>
-                </div>
-                """
-            )
-            st.button(
-                f"📥 Insert Positive Sample {idx + 1}",
-                key=f"sample_pos_{idx}",
-                on_click=insert_sample_callback,
-                args=(sample["text"],),
-                use_container_width=True,
-            )
-
-    with col_neg:
-        render_html('<h4 style="color:#f87171; margin-bottom:0.75rem;"> Negative Samples</h4>')
-        for idx, sample in enumerate(neg_samples):
-            render_html(
-                f"""
-                <div class="sample-card">
-                  <span class="sample-tag-neg">Negative · {html.escape(sample["title"])}</span>
-                  <p class="sample-text">"{html.escape(sample["text"])}"</p>
-                </div>
-                """
-            )
-            st.button(
-                f" Insert Negative Sample {idx + 1}",
-                key=f"sample_neg_{idx}",
-                on_click=insert_sample_callback,
-                args=(sample["text"],),
-                use_container_width=True,
-            )
-
-
-def render_recent_analyses_section(api_url: str) -> None:
-    """Render saved prediction history and database statistics."""
-    header_col, action_col = st.columns([4, 1])
-    with header_col:
-        render_html(
-            """
-            <div class="section-header" style="margin-bottom: 0.4rem;">
-              <div>
-                <h2 class="section-title">🕘 Recent Analyses</h2>
-                <p class="section-caption">
-                  Saved reviews and predictions from the database.
-                </p>
-              </div>
-            </div>
-            """
-        )
-    with action_col:
-        st.markdown("<div style='height: 2.1rem;'></div>", unsafe_allow_html=True)
-        st.button(
-            "🔄 Refresh",
-            help="Reload saved prediction history and total count.",
-            use_container_width=True,
-        )
-
-    history = None
-    total_predictions = None
-    with st.spinner("Loading saved predictions..."):
-        try:
-            history = fetch_prediction_history(api_url)
-        except BackendError as exc:
-            st.error(f"🚨 Could not load prediction history: {exc}")
-
-        try:
-            total_predictions = fetch_prediction_stats(api_url)
-        except BackendError as exc:
-            st.error(f"🚨 Could not load prediction statistics: {exc}")
-
-    if history is None:
-        return
-
-    render_history_section(history, total_predictions)
-
-    if not history:
-        render_html(
-            """
-            <div class="cinema-card" style="text-align:center; padding: 1.6rem;">
-              <p class="card-body" style="color: #94a3b8;">
-                🎞️ No reviews have been saved yet. Submit a review above or insert a sample review to begin!
-              </p>
-            </div>
-            """
-        )
+iframe[title="st.iframe"],
+[data-testid="stIFrame"] iframe,
+[data-testid="stHtml"] iframe,
+section[data-testid="stMain"] iframe {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  z-index: 99999 !important;
+  background-color: #16130F !important;
+}
+</style>
+"""
 
 
 def main() -> None:
-    """Application entry point."""
-    init_session_state()
-    st.markdown(CINEMA_CSS, unsafe_allow_html=True)
-
-    is_online, status_message = check_backend_health(st.session_state.api_url)
-    render_top_bar(is_online, status_message, st.session_state.api_url)
-
-    # if not is_online:
-    #     st.warning(
-    #         f"FastAPI backend is currently unreachable at `{st.session_state.api_url}`. "
-    #         "Start the backend from the project folder with: `uvicorn api.main:app --reload`"
-    #     )
-
-    # with st.expander("⚙️ Backend API Configuration", expanded=False):
-    #     configured_url = st.text_input(
-    #         "FastAPI Base URL",
-    #         value=st.session_state.api_url,
-    #         help="Base URL of your running FastAPI sentiment service (default: http://127.0.0.1:8000).",
-    #     ).strip()
-    #     if configured_url and configured_url.rstrip("/") != st.session_state.api_url:
-    #         st.session_state.api_url = configured_url.rstrip("/")
-    #         st.rerun()
-    #     st.caption(f"Endpoint: `POST {st.session_state.api_url}/predict` · Health: `GET {st.session_state.api_url}/`")
-
-    render_hero_section()
-    render_how_it_works()
-    render_sentiment_cards()
-    render_analyzer_section(st.session_state.api_url)
-    render_examples_section()
-    render_recent_analyses_section(st.session_state.api_url)
-
-    render_html(
-        """
-        <div class="footer-note">
-          🎬 <strong>MovieMind</strong> · AI Movie Review Sentiment Analysis · Built with Streamlit &amp; FastAPI
-        </div>
-        """
-    )
+    """Render the full-viewport ReelReview frontend."""
+    st.markdown(STREAMLIT_SHELL_RESET_CSS, unsafe_allow_html=True)
+    reelreview_html = build_reelreview_html(api_url=DEFAULT_API_URL)
+    st.iframe(reelreview_html, width="stretch", height=900)
 
 
 if __name__ == "__main__":
     main()
-

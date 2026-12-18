@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReelReview — Movie Review Sentiment Analyzer</title>
+  <script id="tailwind-config" data-stitch-original-src="fc483b2aea04cbd9===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+var __reelReviewTailwindConfig = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'positive': '#6BA884',
+        'on-positive': '#0D2417',
+        'positive-container': '#172B20',
+        'on-positive-container': '#A8DFBE',
+        'negative': '#C96B6B',
+        'on-negative': '#2E0B0B',
+        'negative-container': '#2E1818',
+        'on-negative-container': '#F0B8B8',
+        'dark-primary': '#E5C483',
+        'dark-on-primary': '#402D00',
+        'dark-primary-container': '#5A430E',
+        'dark-on-primary-container': '#FFDF9F',
+        'dark-secondary': '#D6C4A5',
+        'dark-on-secondary': '#3A2F19',
+        'dark-secondary-container': '#332B1D',
+        'dark-on-secondary-container': '#EDE0C9',
+        'dark-error': '#C96B6B',
+        'dark-on-error': '#2E0B0B',
+        'dark-error-container': '#2E1818',
+        'dark-on-error-container': '#F0B8B8',
+        'dark-background': '#16130F',
+        'dark-on-background': '#E9E1DA',
+        'dark-surface': '#16130F',
+        'dark-surface-dim': '#100E0A',
+        'dark-surface-bright': '#38342F',
+        'dark-surface-container-lowest': '#100E0A',
+        'dark-surface-container-low': '#1E1B17',
+        'dark-surface-container': '#221F1B',
+        'dark-surface-container-high': '#2D2A25',
+        'dark-surface-container-highest': '#38342F',
+        'dark-on-surface': '#E9E1DA',
+        'dark-on-surface-variant': '#C2B9AC',
+        'dark-outline': '#998F81',
+        'dark-outline-variant': '#4D463A',
+        'dark-inverse-surface': '#E9E1DA',
+        'dark-inverse-on-surface': '#1E1B17',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"DM Sans"', 'sans-serif'],
+        'headline': ['"DM Sans"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.0px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+globalThis.__reelReviewTailwindConfig = __reelReviewTailwindConfig;
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = __reelReviewTailwindConfig;
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <script defer src="https://cdn.tailwindcss.com?plugins=forms,container-queries" onload="if(globalThis.tailwind){globalThis.tailwind.config=globalThis.__reelReviewTailwindConfig;}"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+/*__REELREVIEW_CSS__*/
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased selection:bg-dark-primary selection:text-dark-on-primary">
+  <div class="min-h-screen flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-dark-surface border-b border-dark-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <a href="#home" class="inline-flex items-center gap-gutter-sm text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary rounded-sm">
+          <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">movie</span>
+          <span class="font-headline text-title-md tracking-tight" data-design-text-token="title-md">ReelReview</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#home" class="font-label text-label-lg text-dark-on-surface hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Home</a>
+          <a href="#analyze" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analyze Review</a>
+          <a href="#about" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">About</a>
+        </nav>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobile-nav" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <nav id="mobile-nav" aria-label="Mobile navigation" hidden class="md:hidden border-t border-dark-outline-variant bg-dark-surface-container-low px-gutter-lg py-gutter-md flex flex-col gap-gutter-sm">
+        <a href="#home" class="py-2 font-label text-label-lg text-dark-on-surface hover:text-dark-primary" data-design-text-token="label-lg">Home</a>
+        <a href="#analyze" class="py-2 font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary" data-design-text-token="label-lg">Analyze Review</a>
+        <a href="#about" class="py-2 font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary" data-design-text-token="label-lg">About</a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- Hero Section -->
+      <section id="home" class="border-b border-dark-outline-variant">
+        <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-xl md:py-section">
+          <div class="max-w-4xl flex flex-col gap-gutter-lg">
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-dark-on-surface text-balance">Every Movie Has a Story. What&#39;s Your Verdict?</h1>
+
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty">Discover the sentiment behind your movie reviews with machine learning. Write your thoughts and let our model understand whether your experience was positive or negative.</p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+              <a href="#analyze" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-dark-primary text-dark-on-primary hover:bg-dark-on-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Analyze a Review</span>
+              </a>
+
+              <a href="#how-it-works" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">How It Works</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Movie Review Analysis Section (Primary Focus) -->
+      <section id="analyze" class="py-gutter-xl md:py-section border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+        <div class="max-w-4xl mx-auto px-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-headline-lg text-dark-on-surface text-balance" data-design-text-token="headline-lg">Analyze Your Movie Review</h2>
+            <p class="font-body text-body-md text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-md">
+              Tell us what you thought about the movie. Our machine learning model will analyze your review.
+            </p>
+          </div>
+
+          <!-- Main Analyzer Workspace -->
+          <div class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg md:p-gutter-xl shadow-lg flex flex-col gap-gutter-lg">
+            <!-- Sample Review Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Quick examples</span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button id="btn-sample-positive" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                  <span class="material-symbols-outlined text-title-md text-positive" aria-hidden="true">sentiment_satisfied</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Try Positive Example</span>
+                </button>
+
+                <button id="btn-sample-negative" data-component-id="button-with-icon-negative" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded border border-dark-outline-variant bg-dark-surface-container text-dark-on-surface hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                  <span class="material-symbols-outlined text-title-md text-negative" aria-hidden="true">sentiment_dissatisfied</span>
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Try Negative Example</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Review Textarea -->
+            <form id="review-form" class="flex flex-col gap-gutter-md" novalidate>
+              <label data-component-id="input-field-textarea" data-component-type="input-field" data-component-variant="textarea" class="flex flex-col gap-gutter-sm">
+                <span class="sr-only font-label text-label-lg" data-design-text-token="label-lg">Movie review text</span>
+                <textarea id="review-input" rows="6" placeholder="Write your movie experience here..." aria-describedby="char-counter input-error" class="w-full rounded-md bg-dark-surface-container-lowest border border-dark-outline-variant px-gutter-md py-gutter-md font-body text-body-lg text-dark-on-surface placeholder:text-dark-outline focus:border-dark-primary focus:ring-1 focus:ring-dark-primary transition-colors duration-state-change ease-state-change resize-y"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                  <span id="input-error" role="alert" hidden class="font-label text-label-sm text-negative" data-design-text-token="label-sm">
+                    Please enter a movie review before analyzing.
+                  </span>
+                  <span id="char-counter" class="font-mono text-mono-md text-dark-outline tabular-nums ml-auto" data-design-text-token="mono-md">0 characters</span>
+                </div>
+              </label>
+
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-dark-outline-variant">
+                <button id="btn-clear" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded text-dark-on-surface-variant hover:text-dark-on-surface hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                  <span class="font-label text-label-lg" data-design-text-token="label-lg">Clear Review</span>
+                </button>
+
+                <button id="btn-analyze" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-dark-primary text-dark-on-primary hover:bg-dark-on-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dark-primary">
+                  <span id="btn-analyze-spinner" hidden class="material-symbols-outlined text-title-md reel-spinner" aria-hidden="true">progress_activity</span>
+                  <span id="btn-analyze-label" class="font-label text-label-lg" data-design-text-token="label-lg">Analyze Sentiment</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Sentiment Prediction Results (Only one displayed after submission) -->
+            <div id="result-region" aria-live="polite" aria-busy="false">
+              <!-- Positive Result Panel -->
+              <article id="result-positive" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-positive-container border border-positive/40 p-gutter-lg flex flex-col gap-gutter-sm transition-opacity duration-surface-enter ease-surface-enter">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-headline-md text-positive" aria-hidden="true">sentiment_satisfied</span>
+                    <h3 class="font-headline text-headline-md text-on-positive-container" data-design-text-token="headline-md">Positive Sentiment</h3>
+                  </div>
+                  <span id="positive-confidence" hidden class="font-mono text-mono-md text-on-positive-container tabular-nums" data-design-text-token="mono-md"></span>
+                </header>
+                <p class="font-body text-body-md text-on-positive-container" data-design-text-token="body-md">
+                  This review reflects a positive movie experience.
+                </p>
+              </article>
+
+              <!-- Negative Result Panel -->
+              <article id="result-negative" hidden data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-md bg-negative-container border border-negative/40 p-gutter-lg flex flex-col gap-gutter-sm transition-opacity duration-surface-enter ease-surface-enter">
+                <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-headline-md text-negative" aria-hidden="true">sentiment_dissatisfied</span>
+                    <h3 class="font-headline text-headline-md text-on-negative-container" data-design-text-token="headline-md">Negative Sentiment</h3>
+                  </div>
+                  <span id="negative-confidence" hidden class="font-mono text-mono-md text-on-negative-container tabular-nums" data-design-text-token="mono-md"></span>
+                </header>
+                <p class="font-body text-body-md text-on-negative-container" data-design-text-token="body-md">
+                  This review reflects a negative movie experience.
+                </p>
+              </article>
+
+              <!-- Backend Error Panel -->
+              <article id="result-error" hidden role="alert" data-component-id="card-error" data-component-type="card" data-component-variant="error" class="rounded-md bg-dark-error-container border border-dark-error/40 p-gutter-lg flex flex-col gap-gutter-sm transition-opacity duration-surface-enter ease-surface-enter">
+                <header class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-headline-md text-dark-error" aria-hidden="true">error</span>
+                  <h3 class="font-headline text-headline-md text-dark-on-error-container" data-design-text-token="headline-md">Analysis Unavailable</h3>
+                </header>
+                <p id="result-error-message" class="font-body text-body-md text-dark-on-error-container" data-design-text-token="body-md"></p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Recent Analyses Section -->
+          <div class="pt-gutter-md flex flex-col gap-gutter-md">
+            <h3 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Your Recent Analyses</h3>
+
+            <div id="recent-empty" class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg">
+              <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+                No reviews analyzed yet in this session. Submit a review above or try an example to see your history here.
+              </p>
+            </div>
+
+            <ul id="recent-list" hidden class="flex flex-col gap-gutter-sm" aria-label="Recent review analyses"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works Section -->
+      <section id="how-it-works" class="py-gutter-xl md:py-section border-b border-dark-outline-variant">
+        <div class="max-w-6xl mx-auto px-gutter-lg flex flex-col gap-gutter-xl">
+          <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">How It Works</h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <article class="h-full rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">01</span>
+                <span class="material-symbols-outlined text-headline-md text-dark-on-surface-variant" aria-hidden="true">edit_note</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Write Your Review</h3>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Enter your thoughts about a movie.
+                </p>
+              </div>
+            </article>
+
+            <article class="h-full rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">02</span>
+                <span class="material-symbols-outlined text-headline-md text-dark-on-surface-variant" aria-hidden="true">neurology</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Machine Learning Analysis</h3>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Our trained sentiment analysis model processes your review.
+                </p>
+              </div>
+            </article>
+
+            <article class="h-full rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">03</span>
+                <span class="material-symbols-outlined text-headline-md text-dark-on-surface-variant" aria-hidden="true">verified</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Get Your Result</h3>
+                <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+                  Receive a Positive or Negative sentiment prediction.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="py-gutter-xl md:py-section">
+        <div class="max-w-4xl mx-auto px-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">About ReelReview</h2>
+          <p class="font-body text-body-lg text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+            ReelReview is a movie review sentiment analysis application that uses Natural Language Processing and Machine Learning to understand opinions expressed in movie reviews. It classifies reviews into positive and negative categories.
+          </p>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface-container-lowest">
+      <div class="max-w-6xl mx-auto px-gutter-lg py-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <a href="#home" class="inline-flex items-center gap-gutter-sm text-dark-on-surface">
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">movie</span>
+            <span class="font-headline text-title-md" data-design-text-token="title-md">ReelReview</span>
+          </a>
+          <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+            Movie opinions, understood through machine learning.
+          </p>
+        </div>
+
+        <div class="flex flex-col md:items-end gap-gutter-sm">
+          <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-gutter-lg">
+            <a href="#home" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Home</a>
+            <a href="#analyze" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">Analyze Review</a>
+            <a href="#about" class="font-label text-label-lg text-dark-on-surface-variant hover:text-dark-primary transition-colors duration-state-change ease-state-change" data-design-text-token="label-lg">About</a>
+          </nav>
+          <p class="font-label text-label-sm text-dark-outline" data-design-text-token="label-sm">
+            © 2026 ReelReview. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+window.REELREVIEW_CONFIG = /*__REELREVIEW_CONFIG__*/ {};
+/*__REELREVIEW_JS__*/
+  </script>
+</body>
+</html>
+
